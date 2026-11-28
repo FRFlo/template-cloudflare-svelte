@@ -1,10 +1,14 @@
 import { expect, it } from "vitest";
 import { Effect } from "effect";
-import { CloudflareEnvironment, runWithCloudflareEnv, type CloudflareEnv } from "./effect";
+import { CloudflareEnvironment, runWithCloudflareEnv } from "./effect";
+import type { CloudflareEnv } from "./effect";
 
 function createEnvironment(url: string): CloudflareEnv {
 	return {
+		// These bindings are not used by the request-context test.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		DATABASE: {} as D1Database,
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 		ASSETS: {} as Fetcher,
 		BETTER_AUTH_SECRET: "unit-test-secret",
 		BETTER_AUTH_URL: url,

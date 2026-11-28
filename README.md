@@ -70,6 +70,13 @@ bun run preview
 
 ## Vérification et tests
 
+Oxlint utilise le preset [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config)
+avec analyse des types via `tsrs`, complété par les règles Svelte dans
+`oxlint.config.ts`. Node.js 22.18+ (branche 22) ou 24+ est requis.
+Les commandes `lint` et `lint:fix` génèrent les types Cloudflare et les modules
+Paraglide avant l’analyse. Les exceptions locales documentées couvrent les runes
+Svelte, les imports Paraglide et les logs d’erreurs aux frontières HTTP.
+
 Les types des bindings Cloudflare sont générés localement par Wrangler et ne
 sont pas versionnés. Après un nouveau clone ou une modification de
 `wrangler.jsonc`, générez-les avant les vérifications TypeScript :

@@ -30,7 +30,7 @@
   dev). Never keep a module-level runtime or service that captures a request's `env`,
   D1 binding, or execution context.
 - Use Svelte 5 runes (`$state`, `$derived`, `$props`) and existing project conventions
-  in `.oxfmtrc.json` and `.oxlintrc.json`.
+  in `.oxfmtrc.json` and `oxlint.config.ts`.
 - Keep components focused and move reusable domain behavior into `src/lib`.
   Prefer semantic HTML, accessible names and keyboard behavior, and responsive
   layouts. Follow the existing Tailwind CSS 4 setup in `src/routes/layout.css` and

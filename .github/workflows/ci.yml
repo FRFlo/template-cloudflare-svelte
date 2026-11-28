@@ -20,6 +20,11 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v7
 
+      - name: Installer Node.js pour Oxlint
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
       - name: Installer Bun
         uses: oven-sh/setup-bun@v2
         with:
