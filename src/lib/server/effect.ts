@@ -16,10 +16,12 @@ export class CloudflareEnvironment extends Context.Service<CloudflareEnvironment
  * 2. Depuis le module `cloudflare:workers` (émulé par Wrangler/Miniflare via `getPlatformProxy` en mode dev Vite)
  */
 export function getCloudflareEnvironment(platformEnv?: Env | null): CloudflareEnv | null {
-	const source = platformEnv ?? (cfWorkersEnv as unknown as Env);
+	const source = platformEnv ?? cfWorkersEnv;
 	if (!source || Object.keys(source).length === 0) {
 		return null;
 	}
+	// Deployment secrets are configured outside Wrangler’s generated binding types.
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	return source as CloudflareEnv;
 }
 

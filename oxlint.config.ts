@@ -1,25 +1,11 @@
-{
-	"$schema": "./node_modules/oxlint/configuration_schema.json",
-	"plugins": [],
-	"jsPlugins": ["eslint-plugin-svelte", "@shadcn/lint"],
-	"categories": {
-		"correctness": "warn"
-	},
-	"env": {
-		"builtin": true,
-		"browser": true,
-		"node": true
-	},
-	"globals": {
-		"AudioWorkletGlobalScope": "readonly",
-		"AudioWorkletProcessor": "readonly",
-		"currentFrame": "readonly",
-		"currentTime": "readonly",
-		"registerProcessor": "readonly",
-		"sampleRate": "readonly",
-		"WorkletGlobalScope": "readonly"
-	},
-	"ignorePatterns": [
+import cloudflare from "@cloudflare/oxlint-config";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+	extends: [cloudflare],
+	env: cloudflare.env,
+	ignorePatterns: [
+		...(cloudflare.ignorePatterns ?? []),
 		"**/.DS_Store",
 		"**/node_modules",
 		"build",
@@ -41,9 +27,20 @@
 		"**/.opencode/",
 		".agents/**",
 		"src/lib/paraglide/**",
-		"worker-configuration.d.ts"
+		"worker-configuration.d.ts",
 	],
-	"rules": {
+
+	jsPlugins: ["eslint-plugin-svelte", "@shadcn/lint"],
+	globals: {
+		AudioWorkletGlobalScope: "readonly",
+		AudioWorkletProcessor: "readonly",
+		currentFrame: "readonly",
+		currentTime: "readonly",
+		registerProcessor: "readonly",
+		sampleRate: "readonly",
+		WorkletGlobalScope: "readonly",
+	},
+	rules: {
 		"svelte/comment-directive": "error",
 		"svelte/infinite-reactive-loop": "error",
 		"svelte/no-at-debug-tags": "warn",
@@ -80,16 +77,28 @@
 		"svelte/require-store-reactive-access": "error",
 		"svelte/system": "error",
 		"svelte/valid-each-key": "error",
-		"svelte/valid-prop-names-in-kit-pages": "error"
+		"svelte/valid-prop-names-in-kit-pages": "error",
 	},
-	"overrides": [
+	overrides: [
 		{
-			"files": ["*.svelte", "**/*.svelte"],
-			"rules": {
+			// Paraglide recommends namespace imports for generated message functions.
+			files: ["src/routes/**/*.svelte"],
+			rules: { "import/no-namespace": ["error", { ignore: ["#lib/paraglide/messages"] }] },
+		},
+		{
+			// HTTP boundaries retain error logs for production diagnostics.
+			files: ["src/hooks.server.ts", "src/routes/api/auth/**/+server.ts"],
+			rules: { "no-console": ["error", { allow: ["error"] }] },
+		},
+		{
+			files: ["*.svelte", "**/*.svelte"],
+			rules: {
 				"no-inner-declarations": "off",
-				"no-self-assign": "off"
+				"no-self-assign": "off",
+				// Svelte's compiler checks identifiers, including runes and template bindings.
+				"no-undef": "off",
 			},
-			"jsPlugins": ["eslint-plugin-svelte", "@shadcn/lint"]
-		}
-	]
-}
+			jsPlugins: ["eslint-plugin-svelte", "@shadcn/lint"],
+		},
+	],
+});
