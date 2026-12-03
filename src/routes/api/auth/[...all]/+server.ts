@@ -1,13 +1,18 @@
 import type { RequestHandler } from "./$types";
 import { Effect } from "effect";
 import { handleAuthRequest } from "#lib/server/auth";
-import { getCloudflareEnvironment, runWithCloudflareEnv } from "#lib/server/effect";
+import { resolveCloudflareEnvironment, runWithCloudflareEnv } from "#lib/server/effect";
 
 const handle: RequestHandler = async ({ request, platform }) => {
-	const cloudflareEnv = getCloudflareEnvironment(platform?.env);
+	const cloudflareEnv = await Effect.runPromise(
+		Effect.catch(resolveCloudflareEnvironment(platform?.env), (error) => {
+			console.error("Cloudflare configuration error:", error);
+			return Effect.succeed(null);
+		}),
+	);
 
 	if (!cloudflareEnv) {
-		return new Response("Cloudflare environment is unavailable", { status: 500 });
+		return new Response("Authentication service unavailable", { status: 503 });
 	}
 
 	const program = Effect.catch(handleAuthRequest(request), (error) => {

@@ -23,10 +23,8 @@ export function createAuth(env: Env & { BETTER_AUTH_SECRET: string; BETTER_AUTH_
 export function handleAuthRequest(request: Request) {
 	return Effect.gen(function* () {
 		const env = yield* CloudflareEnvironment;
-		const auth = createAuth(env);
-
 		return yield* Effect.tryPromise({
-			try: () => auth.handler(request),
+			try: () => createAuth(env).handler(request),
 			catch: (cause) => new Error("Better Auth request failed", { cause }),
 		});
 	});
@@ -35,10 +33,8 @@ export function handleAuthRequest(request: Request) {
 export function getSession(request: Request) {
 	return Effect.gen(function* () {
 		const env = yield* CloudflareEnvironment;
-		const auth = createAuth(env);
-
 		return yield* Effect.tryPromise({
-			try: () => auth.api.getSession({ headers: request.headers }),
+			try: () => createAuth(env).api.getSession({ headers: request.headers }),
 			catch: (cause) => new Error("Failed to retrieve Better Auth session", { cause }),
 		});
 	});

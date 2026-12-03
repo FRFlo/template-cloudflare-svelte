@@ -54,5 +54,11 @@ jobs:
       - name: Exécuter les tests unitaires
         run: bun run test:unit -- --run
 
+      - name: Configurer les variables locales pour les tests de bout en bout
+        run: cp .dev.vars.example .dev.vars
+
+      - name: Appliquer les migrations D1 locales
+        run: bunx wrangler d1 migrations apply template-cloudflare-svelte --local
+
       - name: Exécuter les tests de bout en bout
         run: bun run test:e2e
