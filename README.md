@@ -97,7 +97,9 @@ bun run test:e2e
 
 Les tests Playwright vérifient les pages, les métadonnées SEO, `robots.txt` et
 le sitemap. Ils ne valident pas l’authentification : aucun parcours utilisateur
-de connexion ou d’inscription n’est encore fourni par ce template.
+de connexion ou d’inscription n’est encore fourni par ce template. Ils utilisent
+les variables locales `.dev.vars` et la base D1 migrée décrites dans la section
+de configuration ; la CI les prépare pour ses tests isolés.
 
 ## Premier provisionnement et déploiement Cloudflare
 
@@ -166,3 +168,5 @@ bunx wrangler deploy
 ## Architecture serveur & Effect
 
 Les traitements côté serveur utilisent [Effect](https://effect.website/) comme cœur applicatif. Déclarez les dépendances liées à une requête comme services Effect dans `src/lib/server/effect.ts`, composez les traitements sous forme d'Effects et exécutez-les avec `runWithCloudflareEnv`. Les liaisons Cloudflare sont fournies à chaque requête : ne conservez pas de runtime global qui capture l'environnement du Worker.
+
+Le hook de session renvoie une réponse HTTP 503 si la configuration Cloudflare est absente ou incomplète, ou si la lecture de session échoue. Cette politique s'applique également aux pages publiques : une panne d'authentification n'est pas assimilée à une session anonyme. Une session effectivement absente reste anonyme. Les détails de l'erreur sont consignés côté serveur et ne sont pas inclus dans la réponse.
